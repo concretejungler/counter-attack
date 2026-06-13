@@ -11,6 +11,7 @@ import {
   applyHighFive, applyRearmTrap, applySquash, updateHand,
 } from './hand';
 import { applyCast, updateSpells } from './spells';
+import { spawnPendingGrudges } from './grudges';
 import type {
   Critter, ContentDB, DamageType, DifficultyId, DifficultyMods, LevelDef, LossReason,
   SimCommand, SimEvent, SimOptions, SimState, TileRef, Vec3,
@@ -110,6 +111,7 @@ export class Sim implements SimCtx {
       spellCds: {},
       mutations: [],
       mutationOffer: null,
+      grudges: [],
       recap: {
         bitesBySource: {},
         leaksByWave: [],
@@ -347,6 +349,7 @@ export class Sim implements SimCtx {
       this.emit({ t: 'crumbBank', amount: bonusCrumbs, total: st.crumbs });
     }
     this.emit({ t: 'waveStart', index: st.waveIndex, total: st.wavesTotal });
+    spawnPendingGrudges(this); // crowned cake-biters return to taunt you
   }
 
   private onWaveClear(): void {
@@ -455,5 +458,6 @@ export function serializeSim(sim: Sim): object {
     crumbEnts: [...st.crumbEnts.values()].sort((a, b) => a.id - b.id).map((c) => ({ id: c.id, value: c.value, x: c.pos.x, z: c.pos.z })),
     clutter: [...st.clutter.values()].sort((a, b) => a.id - b.id).map((p) => ({ id: p.id, shape: p.shape, hp: p.hp, anchor: p.anchor })),
     mutations: [...st.mutations],
+    grudges: st.grudges.map((g) => ({ name: g.name, def: g.def, escapes: g.escapes, pending: g.pending, alive: g.alive })),
   };
 }

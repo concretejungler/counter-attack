@@ -326,6 +326,19 @@ export class Game {
           }
           break;
         }
+        case 'grudgeFormed':
+          this.sfx.play('scout');
+          this.ui.toast(`😠 ${ev.name} got away with cake — and a grudge. They'll be back.`);
+          break;
+        case 'grudgeReturns':
+          this.sfx.play('boss', 70);
+          this.ui.banner(`👑 ${ev.name} RETURNS!`, true);
+          break;
+        case 'grudgeSlain':
+          this.sfx.play('highfive');
+          this.ui.toast(`🎉 ${ev.name} is no more! Bounty: ${ev.bounty} crumbs!`);
+          this.renderer.rig.shake(0.1, 0.2);
+          break;
         case 'fire': {
           const name = FIRE_SFX[ev.def];
           if (name) this.sfx.play(name, 90);
@@ -422,7 +435,11 @@ export class Game {
     }
     const parts = [...counts.entries()].map(([n, c]) => `${c}× <b>${n}</b>`);
     const scentNote = this.sim.state.scent >= 25 ? ' <b>+10% (they smell it)</b>' : '';
-    this.ui.hud?.showForecast(`📋 Critter Forecast: ${parts.join(', ')}${scentNote}`);
+    const grudges = this.sim.state.grudges.filter((g) => g.pending);
+    const grudgeNote = grudges.length
+      ? ` — 👑 <b>${grudges.map((g) => g.name).join(', ')}</b> ${grudges.length > 1 ? 'are' : 'is'} coming for seconds`
+      : '';
+    this.ui.hud?.showForecast(`📋 Critter Forecast: ${parts.join(', ')}${scentNote}${grudgeNote}`);
   }
 
   // ---------- selection ----------

@@ -24,6 +24,8 @@ interface CritterViewData {
   shiny: boolean;
   scale: number;
   sliceProp: THREE.Group | null;
+  crownProp: THREE.Group | null;
+  crowned: boolean;
   bossView: { group: THREE.Group; animate: (dt: number, t: number) => void } | null;
 }
 
@@ -53,6 +55,25 @@ function buildMountPedestal(x: number, y: number, z: number): THREE.Group {
   rim.position.y = 0.85;
   g.add(post, disc, rim);
   g.position.set(x, y, z);
+  return g;
+}
+
+/** A tiny golden crown that floats over grudge critters. */
+function buildGrudgeCrown(): THREE.Group {
+  const g = new THREE.Group();
+  const gold = toonMat(0xffd54a, { emissive: 0x5a4400 });
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.1, 10, 1, true), gold);
+  g.add(band);
+  for (let i = 0; i < 5; i++) {
+    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.14, 6), gold);
+    const a = (i / 5) * Math.PI * 2;
+    spike.position.set(Math.cos(a) * 0.16, 0.1, Math.sin(a) * 0.16);
+    g.add(spike);
+    const jewel = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 6), toonMat(0xff4466, { emissive: 0x551122 }));
+    jewel.position.set(Math.cos(a) * 0.16, 0.16, Math.sin(a) * 0.16);
+    g.add(jewel);
+  }
+  g.scale.setScalar(1.1);
   return g;
 }
 
@@ -217,6 +238,8 @@ export class GameRenderer {
           shiny: cr.shiny,
           scale: 0.01, // pop in
           sliceProp: null,
+          crownProp: null,
+          crowned: false,
           bossView: def?.boss ? buildCrumbKing() : null,
         };
         if (v.bossView) this.scene.add(v.bossView.group);
@@ -226,6 +249,12 @@ export class GameRenderer {
         v.def = cr.def; // evolved
         v.scale = 0.01;
       }
+      // grudge crown
+      if (cr.crowned && !v.crownProp) {
+        v.crowned = true;
+        v.crownProp = buildGrudgeCrown();
+        this.scene.add(v.crownProp);
+      }
       v.target.set(cr.pos.x, cr.pos.y, cr.pos.z);
       v.facing = cr.facing;
       v.state = cr.state;
@@ -234,6 +263,7 @@ export class GameRenderer {
       if (!state.critters.has(id)) {
         if (v.bossView) this.scene.remove(v.bossView.group);
         if (v.sliceProp) this.scene.remove(v.sliceProp);
+        if (v.crownProp) this.scene.remove(v.crownProp);
         this.critterViews.delete(id);
       }
     }
@@ -520,6 +550,10 @@ export class GameRenderer {
         v.sliceProp.position.set(v.pos.x, v.pos.y + 0.75, v.pos.z);
         v.sliceProp.rotation.y = v.facing;
       }
+      if (v.crownProp) {
+        v.crownProp.position.set(v.pos.x, v.pos.y + 0.95, v.pos.z);
+        v.crownProp.rotation.y = this.time * 1.5;
+      }
       if (v.bossView) {
         v.bossView.group.position.copy(v.pos);
         v.bossView.group.rotation.y = v.facing;
@@ -539,7 +573,7 @@ export class GameRenderer {
         flash: v.flash,
         shiny: v.shiny,
         tumble: v.tumble,
-        scale: v.scale * 1.35, // readability boost at gameplay zoom
+        scale: v.scale * 1.35 * (v.crowned ? 1.4 : 1), // readability boost; grudges loom larger
       });
       void pickRebuild;
       void id;

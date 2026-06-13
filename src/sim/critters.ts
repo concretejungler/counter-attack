@@ -1,5 +1,6 @@
 import type { Critter, CritterDef, DamageType, StatusId, TileRef, Vec3 } from './types';
 import type { SimCtx } from './sim';
+import { grudgeBuffs, registerEscape, resolveGrudgeKill } from './grudges';
 
 const BITE_CHANNEL = 0.8;     // seconds spent taking a bite
 const ARRIVE_DIST = 0.18;     // how close to a tile center counts as arrived
@@ -15,9 +16,15 @@ export function critterDef(ctx: SimCtx, id: string): CritterDef {
   return def;
 }
 
-export function spawnCritter(ctx: SimCtx, defId: string, at: TileRef, opts: { elite?: boolean } = {}): Critter {
+export function spawnCritter(
+  ctx: SimCtx,
+  defId: string,
+  at: TileRef,
+  opts: { elite?: boolean; crowned?: { name: string; escapes: number } } = {},
+): Critter {
   const def = critterDef(ctx, defId);
-  const hpMul = ctx.diff.critterHp * (1 + ctx.modSum('allHpPct') + (def.flying ? ctx.modSum('flierHpPct') : 0));
+  const crown = opts.crowned ? grudgeBuffs(opts.crowned.escapes) : null;
+  const hpMul = ctx.diff.critterHp * (1 + ctx.modSum('allHpPct') + (def.flying ? ctx.modSum('flierHpPct') : 0)) * (crown?.hp ?? 1);
   const pos = ctx.grid.worldOf(at);
   const jx = (ctx.rng.next() - 0.5) * 0.4;
   const jz = (ctx.rng.next() - 0.5) * 0.4;
@@ -37,9 +44,9 @@ export function spawnCritter(ctx: SimCtx, defId: string, at: TileRef, opts: { el
     playedDead: false,
     dodged: {},
     crumbsEaten: 0,
-    elite: opts.elite ?? false,
+    elite: opts.elite ?? !!opts.crowned,
     shiny: false,
-    crowned: undefined,
+    crowned: opts.crowned?.name,
     flying: !!def.flying,
     vel: { x: 0, y: 0, z: 0 },
     wobble: ctx.rng.next() * Math.PI * 2,
@@ -100,7 +107,8 @@ export function applyKnockback(ctx: SimCtx, cr: Critter, dirX: number, dirZ: num
 function effectiveSpeed(ctx: SimCtx, cr: Critter, def: CritterDef, statusMul: number): number {
   const base = def.speed * ctx.diff.critterSpeed * (1 + ctx.modSum('allSpeedPct'));
   const fear = cr.statuses.feared ? 1.25 : 1;
-  return base * statusMul * fear;
+  const crown = cr.crowned ? 1.08 : 1;
+  return base * statusMul * fear * crown;
 }
 
 function steerToward(cr: Critter, target: Vec3, speed: number, dt: number): void {
@@ -130,6 +138,11 @@ function despawn(ctx: SimCtx, cr: Critter): void {
     ctx.emit({ t: 'leak', id: cr.id, def: cr.def });
     const w = Math.max(0, ctx.state.waveIndex);
     ctx.state.recap.leaksByWave[w] = (ctx.state.recap.leaksByWave[w] ?? 0) + 1;
+    registerEscape(ctx, cr); // a cake-biter that got away earns a crown next wave
+  } else if (cr.crowned) {
+    // a crowned critter that leaves without biting still keeps its grudge alive on the board
+    const g = ctx.state.grudges.find((x) => x.name === cr.crowned);
+    if (g) { g.alive = false; g.pending = true; }
   }
 }
 
@@ -547,8 +560,12 @@ export function killCritter(
     ctx.emit({ t: 'sliceRecovered', at: { ...cr.pos } });
   }
 
+  // a slain grudge is a jackpot celebration (replaces normal bounty)
+  const grudgeBounty = cr.crowned ? resolveGrudgeKill(ctx, cr) : 0;
   // bounty drops as physical crumbs
-  const bounty = Math.max(1, Math.round(def.bounty * ctx.diff.bounty * (1 + ctx.modSum('bountyPct'))));
+  const bounty = grudgeBounty > 0
+    ? grudgeBounty
+    : Math.max(1, Math.round(def.bounty * ctx.diff.bounty * (1 + ctx.modSum('bountyPct'))));
   ctx.dropCrumbs(cr.pos, cr.surface, bounty);
 
   // split on death (centipedes, dust bunnies...)

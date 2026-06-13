@@ -195,6 +195,16 @@ export interface ContentDB {
   mutations: Record<string, MutationDef>;
 }
 
+// ---------- grudges ----------
+/** A critter that bit the cake and escaped alive — returns as a named, crowned mini-elite. */
+export interface Grudge {
+  name: string;
+  def: string;
+  escapes: number;   // times it has gotten away (stacks buffs + bounty)
+  pending: boolean;  // queued to (re)spawn at the next wave start
+  alive: boolean;    // currently on the board
+}
+
 // ---------- runtime entities ----------
 export interface Critter {
   id: number;
@@ -366,6 +376,9 @@ export type SimEvent =
   | { t: 'manaFull' }
   | { t: 'mutationOffer'; options: string[] }
   | { t: 'mutationPicked'; id: string }
+  | { t: 'grudgeFormed'; name: string; def: string }
+  | { t: 'grudgeReturns'; name: string; def: string; escapes: number }
+  | { t: 'grudgeSlain'; name: string; bounty: number }
   | { t: 'fall'; id: number; from: number };
 
 // ---------- recap / telemetry ----------
@@ -425,6 +438,7 @@ export interface SimState {
   spellCds: Record<string, number>;
   mutations: string[];
   mutationOffer: string[] | null;
+  grudges: Grudge[];
   recap: RecapData;
   speedMult: number;        // shell-set; sim reads for nothing (kept for UI echo)
 }

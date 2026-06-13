@@ -151,7 +151,8 @@ describe('Sim core (Cycle A)', () => {
     expect(sim.state.mutations).toContain('mut-hp');
     sim.command({ type: 'callWave' });
     run(sim, seconds(1.5));
-    const critter = [...sim.state.critters.values()][0];
+    // a wave-0 escaper may return crowned at wave 1; check a fresh (non-grudge) spawn
+    const critter = [...sim.state.critters.values()].find((c) => !c.crowned)!;
     expect(critter.maxHp).toBe(15); // 10 * 1.5
   });
 
