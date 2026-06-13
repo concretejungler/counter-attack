@@ -173,6 +173,11 @@ const RECIPES: Record<string, Recipe> = {
   },
   'fakeout': (c, o) => tone(c, o, 'sine', 500, 100, 0.3, 0.25),
   'scout': (c, o) => tone(c, o, 'triangle', 700, 500, 0.15, 0.2),
+  // the Pavlovian shiny chime (§24) — a bright twinkling bell, the dopamine bell
+  'chime': (c, o) => {
+    [1319, 1760, 2637].forEach((f, i) => tone(c, o, 'sine', f, f, 0.5 - i * 0.08, 0.22, i * 0.08));
+    tone(c, o, 'triangle', 2093, 2093, 0.6, 0.1, 0.16);
+  },
 };
 
 export class Sfx {

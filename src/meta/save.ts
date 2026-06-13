@@ -15,6 +15,7 @@ export interface SaveData {
     sweeps: number;
     crumbsBanked: number;
   };
+  critterdex: Record<string, { kills: number; shinies: number }>; // species -> tallies
   seenNotes: string[];                   // dismissed tutorial notes
 }
 
@@ -26,6 +27,7 @@ export function defaultSave(): SaveData {
     stars: {},
     settings: { musicVol: 0.7, sfxVol: 0.9, shake: true, difficulty: 'houseguest' },
     stats: { wins: 0, losses: 0, kills: 0, sweeps: 0, crumbsBanked: 0 },
+    critterdex: {},
     seenNotes: [],
   };
 }
@@ -36,7 +38,7 @@ export function loadSave(): SaveData {
     if (!raw) return defaultSave();
     const data = JSON.parse(raw) as SaveData;
     if (data.version !== 1) return defaultSave();
-    return { ...defaultSave(), ...data, settings: { ...defaultSave().settings, ...data.settings }, stats: { ...defaultSave().stats, ...data.stats } };
+    return { ...defaultSave(), ...data, settings: { ...defaultSave().settings, ...data.settings }, stats: { ...defaultSave().stats, ...data.stats }, critterdex: data.critterdex ?? {} };
   } catch {
     return defaultSave();
   }

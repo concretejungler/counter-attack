@@ -319,6 +319,8 @@ export class Game {
           break;
         case 'die': {
           this.sfx.play('die-poof', 70);
+          const dex = (this.save.critterdex[ev.def] ??= { kills: 0, shinies: 0 });
+          dex.kills++;
           const def = CONTENT.critters[ev.def];
           if (def?.boss) {
             this.bossAlive = false;
@@ -344,6 +346,14 @@ export class Game {
           this.sfx.play(ev.good ? 'crumb-bank' : 'klaxon');
           this.ui.banner(ev.text, !ev.good);
           this.renderer.rig.shake(ev.good ? 0.08 : 0.16, 0.3);
+          break;
+        case 'spawn':
+          if (ev.shiny) {
+            this.sfx.play('chime');
+            const dex = (this.save.critterdex[ev.def] ??= { kills: 0, shinies: 0 });
+            dex.shinies++;
+            this.toastOnce(`shiny-${ev.def}`, `✨ a SHINY ${CONTENT.critters[ev.def]?.name ?? 'critter'}! one in ${40}. (catch 'em all — jarring coming soon)`);
+          }
           break;
         case 'fire': {
           const name = FIRE_SFX[ev.def];
@@ -775,6 +785,17 @@ export class Game {
         return;
       case 'levels':
         this.showLevels();
+        return;
+      case 'critterdex':
+        this.save.critterdex = {
+          'ant-worker': { kills: 137, shinies: 2 }, 'ant-soldier': { kills: 41, shinies: 0 },
+          'ant-bullet': { kills: 23, shinies: 1 }, 'fly-house': { kills: 58, shinies: 0 },
+          'fly-fruit': { kills: 211, shinies: 3 }, 'roach': { kills: 19, shinies: 0 },
+          'mouse-thief': { kills: 7, shinies: 0 }, 'slug': { kills: 14, shinies: 0 },
+          'moth': { kills: 33, shinies: 1 }, 'dust-bunny': { kills: 26, shinies: 0 },
+          'crumb-king': { kills: 3, shinies: 0 },
+        };
+        this.ui.showCritterdex();
         return;
       case 'hud':
         this.startLevel('kitchen-1', 1337);

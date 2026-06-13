@@ -1,7 +1,7 @@
 import type { ContentDB, LevelDef, SimState, Tower } from '../sim/types';
 import type { SaveData } from '../meta/save';
 import { Hud, InspectPanel, type HudCallbacks, type InspectCallbacks } from './hud';
-import { buildLevelSelect, buildRecap, buildSettings, buildTitle, type RecapInfo } from './screens';
+import { buildCritterdex, buildLevelSelect, buildRecap, buildSettings, buildTitle, type RecapInfo } from './screens';
 import { MUTATION_ICONS } from './icons';
 
 const el = (tag: string, cls = '', html = ''): HTMLElement => {
@@ -54,6 +54,7 @@ export class UI {
     this.screenEl = buildTitle(
       () => this.cb.onToLevels(),
       () => this.showSettings(),
+      () => this.showCritterdex(),
     );
     this.root.append(this.screenEl);
   }
@@ -65,6 +66,12 @@ export class UI {
       (id) => this.cb.onStartLevel(id),
       () => this.cb.onBackToTitle(),
     );
+    this.root.append(this.screenEl);
+  }
+
+  showCritterdex(): void {
+    this.clearScreen();
+    this.screenEl = buildCritterdex(this.save, () => this.showTitle());
     this.root.append(this.screenEl);
   }
 

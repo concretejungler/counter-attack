@@ -16,6 +16,13 @@ export function critterDef(ctx: SimCtx, id: string): CritterDef {
   return def;
 }
 
+/** 1-in-SHINY_RATE critters sparkle (capture-bait per §2.5). Derived from the id — NOT the sim RNG —
+ * so shiny-hunting never perturbs the deterministic spawn sequence or the balance gate. */
+export const SHINY_RATE = 40;
+function isShiny(id: number): boolean {
+  return (Math.imul(id, 2654435761) >>> 0) % SHINY_RATE === 0;
+}
+
 export function spawnCritter(
   ctx: SimCtx,
   defId: string,
@@ -28,8 +35,9 @@ export function spawnCritter(
   const pos = ctx.grid.worldOf(at);
   const jx = (ctx.rng.next() - 0.5) * 0.4;
   const jz = (ctx.rng.next() - 0.5) * 0.4;
+  const id = ctx.nextId();
   const cr: Critter = {
-    id: ctx.nextId(),
+    id,
     def: defId,
     hp: Math.round(def.hp * hpMul),
     maxHp: Math.round(def.hp * hpMul),
@@ -45,7 +53,7 @@ export function spawnCritter(
     dodged: {},
     crumbsEaten: 0,
     elite: opts.elite ?? !!opts.crowned,
-    shiny: false,
+    shiny: !def.boss && !opts.crowned && isShiny(id),
     crowned: opts.crowned?.name,
     flying: !!def.flying,
     vel: { x: 0, y: 0, z: 0 },

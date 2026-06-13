@@ -1,7 +1,7 @@
-import { ALL_LEVELS } from '../content';
+import { ALL_LEVELS, CONTENT } from '../content';
 import type { LevelDef, RecapData, SimState } from '../sim/types';
 import type { SaveData } from '../meta/save';
-import { LEVEL_ICONS } from './icons';
+import { LEVEL_ICONS, CRITTER_ICONS } from './icons';
 
 const el = (tag: string, cls = '', html = ''): HTMLElement => {
   const e = document.createElement(tag);
@@ -12,7 +12,7 @@ const el = (tag: string, cls = '', html = ''): HTMLElement => {
 
 const TITLE_COLORS = ['#e8504f', '#3f5d7d', '#d8a020', '#3c8a5e', '#8a4a9c', '#d87f2e'];
 
-export function buildTitle(onPlay: () => void, onSettings: () => void): HTMLElement {
+export function buildTitle(onPlay: () => void, onSettings: () => void, onCritterdex: () => void): HTMLElement {
   const screen = el('div', 'screen');
   const fridge = el('div', 'fridge');
 
@@ -37,11 +37,15 @@ export function buildTitle(onPlay: () => void, onSettings: () => void): HTMLElem
   const infest = el('button', 'fridge-note locked', '🌀 Infestation Mode <small>(soon)</small>');
   infest.style.setProperty('--pin', '#3c8a5e');
   infest.style.setProperty('--tilt', '0.8deg');
+  const dex = el('button', 'fridge-note', '📔 Critterdex');
+  dex.style.setProperty('--pin', '#d8a020');
+  dex.style.setProperty('--tilt', '1.2deg');
+  dex.onclick = onCritterdex;
   const settings = el('button', 'fridge-note', '🌡️ Settings');
   settings.style.setProperty('--pin', '#3f5d7d');
   settings.style.setProperty('--tilt', '-1deg');
   settings.onclick = onSettings;
-  menu.append(play, infest, settings);
+  menu.append(play, infest, dex, settings);
 
   fridge.append(
     title,
@@ -50,6 +54,40 @@ export function buildTitle(onPlay: () => void, onSettings: () => void): HTMLElem
     el('div', 'fridge-foot', 'the wish came true at 7:42pm. defend the birthday cake.'),
   );
   screen.append(fridge);
+  return screen;
+}
+
+export function buildCritterdex(save: SaveData, onBack: () => void): HTMLElement {
+  const screen = el('div', 'screen corkboard-screen');
+  const board = el('div', 'corkboard dex-board');
+  const all = Object.values(CONTENT.critters);
+  const seen = all.filter((d) => (save.critterdex[d.id]?.kills ?? 0) > 0 || (save.critterdex[d.id]?.shinies ?? 0) > 0).length;
+  const totalShiny = Object.values(save.critterdex).reduce((a, d) => a + (d.shinies ?? 0), 0);
+  board.append(el('div', 'cork-title', `📔 The Critterdex — ${seen}/${all.length} species · ✨ ${totalShiny} shinies spotted`));
+
+  const grid = el('div', 'dex-grid');
+  for (const d of all) {
+    const dex = save.critterdex[d.id] ?? { kills: 0, shinies: 0 };
+    const known = dex.kills > 0 || dex.shinies > 0;
+    const card = el('div', `dex-card${known ? '' : ' unknown'}${d.boss ? ' boss' : ''}`);
+    const icon = CRITTER_ICONS[d.id] ?? '🐛';
+    if (known) {
+      card.innerHTML = `
+        <div class="dex-icon">${icon}${dex.shinies > 0 ? '<span class="dex-shiny">✨</span>' : ''}</div>
+        <div class="dex-name">${d.name}</div>
+        <div class="dex-tallies">💀 ${dex.kills}${dex.shinies > 0 ? ` &nbsp; ✨ ${dex.shinies}` : ''}</div>
+        <div class="dex-desc">${d.desc}</div>`;
+    } else {
+      card.innerHTML = `<div class="dex-icon">❔</div><div class="dex-name">???</div><div class="dex-desc">not yet encountered…</div>`;
+    }
+    grid.append(card);
+  }
+  board.append(grid);
+
+  const back = el('button', 'wood-btn', '← Back to the Fridge');
+  back.onclick = onBack;
+  board.append(back);
+  screen.append(board);
   return screen;
 }
 
