@@ -2,6 +2,26 @@
 
 > Living status doc. Updated after every task. After context compaction: read this + CLAUDE.md + the plan, then continue.
 
+## 🚧 PHASE 2 IN PROGRESS (2026-06-12) — twist systems shipping atop the kitchen slice
+
+**Status:** Phase 1 complete + **six Phase-2 systems shipped this session**, each tested & committed. 88 unit/integration tests green (was 68), balance gate still passes all 5 levels, build/smoke/shots clean. Full ledger of done-vs-deferred in **`CUTS.md`**.
+
+**Shipped this session (in order):**
+1. **buildSpots** — pre-installed tower mounts; the fix that closed the Phase-1 balance gate (towers were silently failing to mount on RNG clutter). sim+render+UI.
+2. **Grudge System (§2.6)** — escaped cake-biters return crowned, named, buffed, bountied. `sim/grudges.ts`, crown render, forecast taunt.
+3. **Director AI (§2.13)** — adaptive counter-packs + forecast/recap narration; aggression scales with difficulty (0 on Houseguest keeps the tuned curve pristine). `sim/director.ts`.
+4. **All 8 spells (§10)** — timestop/cleanse/gamble/repair/handBuff implemented; frozen-time vignette, taser Hand, chain lightning.
+5. **Random Events (§11)** — 5 mid-wave curveballs, gated to Homeowner+. `sim/events.ts`.
+6. **Shinies + Critterdex (§2.5, §18)** — RNG-free shiny rolls + a kid's-journal collection screen with kill/shiny tallies (persisted).
+
+**Hard-won invariant (cost me one balance regression to learn):** cosmetic/random additions must NOT consume the gameplay RNG, or they reshuffle the seed-sensitive balance outcomes. Director notes, shiny rolls, and Houseguest event-scheduling are all RNG-free / early-return. Keep it that way.
+
+**Content tally vs. spec:** towers 8/24 · critters 14/30 · spells 8/8 ✅ · bosses 1/9 · levels 5/43 · mutations 8. The remaining content (worlds 2–9, full roster, bosses, jarring, pets, roguelike, multiplayer, easter eggs) is **deferred and documented in CUTS.md** — the architecture supports it; it's a multi-session content+art effort, not blocked work.
+
+**NEXT (when resumed):** highest-value low-risk increments are more mutation cards (re-verify balance — adding to the pool shifts the draft shuffle), then a content batch (towers/critters with new trait support) in tuned increments, then Pets (opt-in, keep out of the balance harness), then a second world to prove the multi-room render pipeline.
+
+---
+
 ## ✅ PHASE 1 COMPLETE (2026-06-12) — Kitchen vertical slice shipped & balanced
 
 **What works:** full deterministic sim, 8 towers, 12 critters + Crumb King boss, 5 kitchen levels, crumb/scent economy, clutter mazing, **buildSpots**, the Hand (5 verbs), 3 spells, mutation draft, full toy-box renderer + diegetic UI + Kitchen-Sink audio. Playable end-to-end. **76 tests green** (68 unit + 8 balance). Typecheck clean, `npm run build` produces deployable `dist/`, smoke OK, screenshots reviewed.
