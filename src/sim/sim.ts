@@ -115,6 +115,8 @@ export class Sim implements SimCtx {
       mutationOffer: null,
       grudges: [],
       directorNote: '',
+      timestop: 0,
+      handZapT: 0,
       recap: {
         bitesBySource: {},
         leaksByWave: [],

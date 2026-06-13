@@ -441,6 +441,8 @@ export interface SimState {
   mutationOffer: string[] | null;
   grudges: Grudge[];
   directorNote: string;     // L4D-style "what the infestation noticed about you"
+  timestop: number;         // seconds the critters are frozen (Five-Second Rule); towers fire on
+  handZapT: number;         // seconds the Hand is a taser (Static Discharge)
   recap: RecapData;
   speedMult: number;        // shell-set; sim reads for nothing (kept for UI echo)
 }

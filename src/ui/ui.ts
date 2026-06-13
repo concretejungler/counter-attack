@@ -192,4 +192,9 @@ export class UI {
       this.swarmAlarmEl = null;
     }
   }
+
+  /** Frozen-time vignette while the Five-Second Rule is active. */
+  setTimestop(on: boolean): void {
+    this.root.classList.toggle('time-frozen', on);
+  }
 }

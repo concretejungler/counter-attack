@@ -248,6 +248,7 @@ export class Game {
       this.renderer.syncProjectiles(this.sim.state);
       this.maxScent = Math.max(this.maxScent, this.sim.state.scent);
       this.ui.setSwarmAlarm(this.sim.state.scent >= 99);
+      this.ui.setTimestop(this.sim.state.timestop > 0);
       this.updateMusicMood();
       this.ui.updateHud(this.sim.state, this.speedMult);
       this.updateGhost();
@@ -399,9 +400,16 @@ export class Game {
         case 'towerDisabled':
           this.toastOnce('stink', '🦨 stink gas!! that tower needs a minute.');
           break;
-        case 'spellCast':
-          this.sfx.play(ev.spell === 'moooom' ? 'spell-mom' : ev.spell === 'forbidden-slipper' ? 'spell-slipper' : 'spell-lemon');
+        case 'spellCast': {
+          const s = ev.spell;
+          this.sfx.play(s === 'moooom' ? 'spell-mom' : s === 'forbidden-slipper' ? 'spell-slipper' : 'spell-lemon');
+          if (s === 'five-second-rule') { this.ui.toast('⏱️ FIVE-SECOND RULE — time freezes, towers fire on!'); this.renderer.rig.shake(0.1, 0.3); }
+          else if (s === 'new-lemon-scent') this.ui.toast('🧴 New Lemon Scent — fresh, citrusy, and the floor is half-swept!');
+          else if (s === 'mystery-leftovers') this.ui.toast('🥡 Mystery Leftovers — what could possibly go wrong?');
+          else if (s === 'insurance-claim') this.ui.toast('📋 Insurance Claim approved — towers back on their feet!');
+          else if (s === 'static-discharge') { this.ui.toast('⚡ Static Discharge — the Hand is LIVE for 8 seconds!'); this.renderer.rig.shake(0.12, 0.3); }
           break;
+        }
         case 'won':
           this.endLevel(true);
           break;

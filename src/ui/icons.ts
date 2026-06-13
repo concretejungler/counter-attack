@@ -22,6 +22,11 @@ export const SHAPE_ICONS: Record<string, string> = {
 export const SPELL_ICONS: Record<string, string> = {
   'lemon-smite': '🍋',
   'forbidden-slipper': '🥿',
+  'five-second-rule': '⏱️',
+  'new-lemon-scent': '🧴',
+  'mystery-leftovers': '🥡',
+  'insurance-claim': '📋',
+  'static-discharge': '⚡',
   'moooom': '🖐️',
 };
 

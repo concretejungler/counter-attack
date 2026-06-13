@@ -2,6 +2,7 @@ import type { TileRef, Vec2 } from './types';
 import type { SimCtx } from './sim';
 import { critterDef, killCritter } from './critters';
 import { CLUTTER_MOUNT_HEIGHT, towerDefOf } from './towers';
+import { chainZap } from './spells';
 
 export const FLICK_RECHARGE_SECONDS = 20;
 export const SQUASH_COOLDOWN = 6;
@@ -37,6 +38,7 @@ export function applyFlick(ctx: SimCtx, critterId: number, dir: Vec2, power: num
   cr.vel = { x: (dir.x / n) * p, y: 2.5, z: (dir.z / n) * p };
   cr.chewTarget = undefined;
   ctx.emit({ t: 'flick', critterId });
+  if (ctx.state.handZapT > 0) chainZap(ctx, cr.pos.x, cr.pos.z, cr.surface, 28, 4); // taser hand
 }
 
 export function applySquash(ctx: SimCtx, critterId: number): void {
@@ -48,8 +50,10 @@ export function applySquash(ctx: SimCtx, critterId: number): void {
   const squashable = def.size <= SQUASHABLE_SIZE || !!cr.statuses.shrunk;
   if (!squashable || def.boss) return;
   h.squashCd = SQUASH_COOLDOWN;
+  const zx = cr.pos.x, zz = cr.pos.z, zs = cr.surface;
   ctx.emit({ t: 'squash', at: { ...cr.pos } });
   killCritter(ctx, cr, 'squash');
+  if (ctx.state.handZapT > 0) chainZap(ctx, zx, zz, zs, 28, 4); // taser hand
 }
 
 export function applyCarryStart(ctx: SimCtx, towerId: number): void {

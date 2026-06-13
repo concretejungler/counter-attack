@@ -311,11 +311,13 @@ function fleeBrain(ctx: SimCtx, cr: Critter, speed: number, dt: number): void {
 
 export function updateCritters(ctx: SimCtx, dt: number): void {
   const dead: Critter[] = [];
+  const frozen = ctx.state.timestop > 0; // Five-Second Rule: critters stop; towers fire on
   for (const cr of ctx.state.critters.values()) {
     const def = critterDef(ctx, cr.def);
     // aura slows were stamped by towers AFTER our last update; consume, then reset for this tick
     const auraSlow = Math.min(0.9, cr.slowPct);
     cr.slowPct = 0;
+    if (frozen) continue; // time is stopped — no movement, no status decay, no burn ticks
     const statusMul = tickStatuses(cr, dt) * (1 - auraSlow);
     if (cr.statuses.burnt) cr.hp -= (cr.burnDps ?? 5) * dt;
 
