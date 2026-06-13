@@ -63,6 +63,8 @@ export interface LevelDef {
   cakeTile: TileRef;
   cakeSlices: number;
   startCrumbs: number;
+  /** Pre-installed mount points (sturdy furniture) — towers place here directly without clutter. Non-blocking. */
+  buildSpots?: TileRef[];
   /** Clutter shape ids available in the draft deck for this level. */
   clutterDeck: string[];
   /** Clutter pieces dealt per build phase. */

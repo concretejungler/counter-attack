@@ -517,6 +517,7 @@ export class Game {
       const cells = rotateCells(shape.cells, this.mode.rot).map(([c, r]) => ({ s: tile.s, c: tile.c + c, r: tile.r + r }));
       const valid = cells.every((t) =>
         this.sim!.grid.inBounds(t) && !this.sim!.grid.isStaticBlocked(t) && !this.sim!.grid.isClutter(t) &&
+        !this.sim!.grid.isBuildSpot(t) &&
         !(t.s === this.level!.cakeTile.s && t.c === this.level!.cakeTile.c && t.r === this.level!.cakeTile.r) &&
         !this.level!.spawns.some((sp) => sp.tile.s === t.s && sp.tile.c === t.c && sp.tile.r === t.r),
       );
@@ -532,12 +533,14 @@ export class Game {
       if (!def) return;
       const floorPlace = def.attack === 'trap' || def.floorMount;
       const cid = this.sim.grid.clutterIdAt(tile);
+      const spot = this.sim.grid.isBuildSpot(tile);
       const valid = floorPlace
-        ? !this.sim.grid.isStaticBlocked(tile) && cid === null
-        : cid !== null;
+        ? !this.sim.grid.isStaticBlocked(tile) && cid === null && !spot
+        : cid !== null || spot;
+      const elevated = cid !== null || spot;
       const w = this.sim.grid.worldOf(tile);
-      this.renderer.showGhost([{ x: w.x, y: w.y + (cid !== null ? 0.85 : 0), z: w.z }], valid);
-      this.renderer.showRange(w.x, w.y + (cid !== null ? 0.85 : 0), w.z, def.tiers[0].range);
+      this.renderer.showGhost([{ x: w.x, y: w.y + (elevated ? 0.85 : 0), z: w.z }], valid);
+      this.renderer.showRange(w.x, w.y + (elevated ? 0.85 : 0), w.z, def.tiers[0].range);
     }
   }
 

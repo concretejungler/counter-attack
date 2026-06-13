@@ -23,6 +23,7 @@ export function tryPlaceClutter(ctx: SimCtx, shape: string, rot: 0 | 1 | 2 | 3, 
     if (!ctx.grid.inBounds(t)) return false;
     if (ctx.grid.isStaticBlocked(t)) return false;
     if (ctx.grid.isClutter(t)) return false;
+    if (ctx.grid.isBuildSpot(t)) return false; // can't bury a pre-installed mount
     if (same(t, ctx.level.cakeTile)) return false;
     if (ctx.level.spawns.some((sp) => same(sp.tile, t))) return false;
     for (const tw of ctx.state.towers.values()) {

@@ -51,11 +51,17 @@ export function tryPlaceTower(ctx: SimCtx, defId: string, at: TileRef): boolean 
   if (!ctx.grid.inBounds(at)) return false;
 
   let mountClutter: number | null = null;
+  let elevated = false;
   if (def.attack === 'trap' || def.floorMount) {
     if (ctx.grid.isStaticBlocked(at) || ctx.grid.isClutter(at)) return false;
+    if (ctx.grid.isBuildSpot(at)) return false; // floor gear can't sit on a raised mount
     if (sameTile(at, ctx.level.cakeTile)) return false;
     if (ctx.level.spawns.some((sp) => sameTile(sp.tile, at))) return false;
     for (const tw of ctx.state.towers.values()) if (sameTile(tw.tile, at)) return false;
+  } else if (ctx.grid.isBuildSpot(at)) {
+    if (ctx.grid.isClutter(at)) return false;
+    for (const tw of ctx.state.towers.values()) if (sameTile(tw.tile, at)) return false;
+    elevated = true;
   } else {
     const cid = ctx.grid.clutterIdAt(at);
     if (cid === null) return false;
@@ -64,6 +70,7 @@ export function tryPlaceTower(ctx: SimCtx, defId: string, at: TileRef): boolean 
     const shape = ctx.content.shapes[piece.shape];
     if (piece.mounted.length >= shape.mountSlots) return false;
     mountClutter = cid;
+    elevated = true;
   }
 
   const base = ctx.grid.worldOf(at);
@@ -73,7 +80,7 @@ export function tryPlaceTower(ctx: SimCtx, defId: string, at: TileRef): boolean 
     tier: 1,
     branch: null,
     tile: at,
-    pos: { x: base.x, y: base.y + (mountClutter !== null ? CLUTTER_MOUNT_HEIGHT : 0), z: base.z },
+    pos: { x: base.x, y: base.y + (elevated ? CLUTTER_MOUNT_HEIGHT : 0), z: base.z },
     cooldown: 0,
     mountClutter,
     carried: false,

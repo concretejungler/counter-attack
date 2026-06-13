@@ -52,7 +52,7 @@ function autoPlay(levelId: string, strategy: Step[], difficulty: DifficultyId, s
         for (const tw of sim.state.towers.values()) {
           const def = CONTENT.towers[tw.def];
           if (tw.tier < 3) {
-            const cost = def.tiers[tw.tier].cost;
+            const cost = def.tiers[tw.tier as 1 | 2].cost;
             if (cost < bestCost && cost <= sim.state.crumbs) {
               bestCost = cost;
               bestId = tw.id;
@@ -120,44 +120,47 @@ function autoPlay(levelId: string, strategy: Step[], difficulty: DifficultyId, s
 }
 
 // ---------- par strategies ----------
+// Par play mounts its core defense on the level's guaranteed buildSpots (a competent player
+// reads the board and builds reliably) and saves clutter for optional mazing.
 const PAR: Record<string, Step[]> = {
   'kitchen-1': [
-    { wave: 0, clutter: [[5, 0]], towers: [['sgt-spritz', 5, 0]] },
-    { wave: 1, clutter: [[7, 1]], towers: [['old-smacky', 7, 1]] },
-    { wave: 2, clutter: [[2, 1]] },
-    { wave: 3, towers: [['sgt-spritz', 2, 1]] },
+    { wave: 0, towers: [['sgt-spritz', 5, 2]] },
+    { wave: 1, towers: [['old-smacky', 3, 1, 1]] },
+    { wave: 2, towers: [['sgt-spritz', 7, 2]] },
+    { wave: 3, towers: [['sgt-spritz', 1, 1, 1]] },
   ],
   'kitchen-2': [
-    { wave: 0, clutter: [[6, 6]], towers: [['sgt-spritz', 6, 6]] },
-    { wave: 1, clutter: [[8, 7]], towers: [['old-smacky', 8, 7]] },
-    { wave: 2, clutter: [[0, 0, 2]], towers: [['sir-toastsalot', 0, 0, 2]] },
-    { wave: 4, clutter: [[10, 4]], towers: [['sgt-spritz', 10, 4]] },
+    { wave: 0, towers: [['sgt-spritz', 11, 7]] },
+    { wave: 1, towers: [['old-smacky', 6, 1, 1]] },
+    { wave: 2, towers: [['sgt-spritz', 2, 2, 2]] },
+    { wave: 3, towers: [['sir-toastsalot', 7, 8]] },
+    { wave: 4, towers: [['sgt-spritz', 2, 4, 2]] },
   ],
   'kitchen-3': [
-    { wave: 0, clutter: [[5, 7]], towers: [['sgt-spritz', 5, 7]] },
-    { wave: 1, clutter: [[7, 7]], towers: [['sir-toastsalot', 7, 7]] },
-    { wave: 2, towers: [['stick-rick', 6, 8]] },
-    { wave: 3, clutter: [[2, 7]], towers: [['sgt-spritz', 2, 7]] },
-    { wave: 4, towers: [['stick-rick', 4, 8]] },
-    { wave: 5, clutter: [[10, 8]], towers: [['old-smacky', 10, 8]] },
+    { wave: 0, towers: [['sgt-spritz', 5, 9]] },
+    { wave: 1, towers: [['old-smacky', 6, 3, 1]] },
+    { wave: 2, towers: [['sgt-spritz', 9, 9]] },
+    { wave: 3, towers: [['stick-rick', 4, 8]] },
+    { wave: 4, towers: [['sir-toastsalot', 2, 9]] },
+    { wave: 5, towers: [['old-smacky', 11, 8]] },
   ],
   'kitchen-4': [
-    { wave: 0, clutter: [[3, 0, 1]], towers: [['sgt-spritz', 3, 0, 1]] },
-    { wave: 1, clutter: [[5, 1, 1]], towers: [['the-coldfather', 5, 1, 1]] },
-    { wave: 2, towers: [['gnomeo', 9, 5]] },
-    { wave: 3, clutter: [[10, 6]], towers: [['sir-toastsalot', 10, 6]] },
-    { wave: 4, clutter: [[1, 1, 1]], towers: [['old-smacky', 1, 1, 1]] },
-    { wave: 6, towers: [['stick-rick', 5, 4]] },
+    { wave: 0, towers: [['sgt-spritz', 8, 4]] },
+    { wave: 1, towers: [['sgt-spritz', 4, 4]] },         // spray the crack lane (dust bunnies weak to spray)
+    { wave: 2, towers: [['sir-toastsalot', 3, 1, 1]] },  // heat shreds slugs/snails on the shelf
+    { wave: 3, towers: [['the-coldfather', 2, 1, 2]] },  // slow + air near the cake
+    { wave: 4, towers: [['sgt-spritz', 4, 1, 2]] },      // anti-air for moths
+    { wave: 6, towers: [['sgt-spritz', 2, 5]] },
   ],
   'kitchen-5': [
-    { wave: 0, clutter: [[5, 8], [8, 8]], towers: [['sgt-spritz', 5, 8], ['old-smacky', 8, 8]] },
-    { wave: 1, towers: [['stick-rick', 7, 9]] },
-    { wave: 2, clutter: [[1, 3]], towers: [['sir-toastsalot', 1, 3]] },
-    { wave: 3, clutter: [[2, 3, 1]], towers: [['the-coldfather', 2, 3, 1]] },
-    { wave: 4, clutter: [[12, 8]], towers: [['bandolero', 12, 8]] },
-    { wave: 5, towers: [['gnomeo', 3, 9]] },
-    { wave: 6, clutter: [[11, 4]], towers: [['sgt-spritz', 11, 4]] },
-    { wave: 8, towers: [['stick-rick', 11, 9]] },
+    { wave: 0, towers: [['sgt-spritz', 5, 9], ['old-smacky', 3, 1, 1]] },
+    { wave: 1, towers: [['sir-toastsalot', 5, 3, 1]] },  // banquet ground AoE early
+    { wave: 2, towers: [['sgt-spritz', 9, 9]] },
+    { wave: 3, towers: [['stick-rick', 4, 8]] },         // slow the door funnel
+    { wave: 4, towers: [['bandolero', 13, 2]] },
+    { wave: 5, towers: [['the-coldfather', 1, 2]] },
+    { wave: 6, towers: [['sgt-spritz', 2, 9]] },
+    { wave: 8, towers: [['old-smacky', 12, 9]] },
   ],
 };
 
@@ -179,7 +182,7 @@ describe('Balance: par player beats every kitchen level on houseguest', () => {
 
 describe('Balance: the game is HARD', () => {
   it('kitchen-1 with a single unupgraded spritz (no spells): the cake falls', () => {
-    const minimal: Step[] = [{ wave: 0, clutter: [[5, 0]], towers: [['sgt-spritz', 5, 0]] }];
+    const minimal: Step[] = [{ wave: 0, towers: [['sgt-spritz', 5, 2]] }];
     const results = SEEDS.map((s) => autoPlay('kitchen-1', minimal, 'houseguest', s, { upgrades: false, spells: false }));
     const losses = results.filter((r) => !r.won).length;
     expect(losses, 'single-tower runs should lose').toBeGreaterThanOrEqual(2);

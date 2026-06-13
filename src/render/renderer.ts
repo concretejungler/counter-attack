@@ -37,6 +37,25 @@ interface TowerViewData {
 
 const CRUMB_CAP = 160;
 
+/** A pre-installed tower mount — a little wooden post + bracket disc that towers stand on. */
+function buildMountPedestal(x: number, y: number, z: number): THREE.Group {
+  const g = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.22, 0.74, 10), toonMat(0xc79a64));
+  post.position.y = 0.37;
+  post.castShadow = true;
+  post.receiveShadow = true;
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.31, 0.14, 14), toonMat(0xe6c184, { emissive: 0x3a2a10 }));
+  disc.position.y = 0.78;
+  disc.castShadow = true;
+  disc.receiveShadow = true;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.045, 6, 18), toonMat(0xa9824c));
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = 0.85;
+  g.add(post, disc, rim);
+  g.position.set(x, y, z);
+  return g;
+}
+
 export class GameRenderer {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -139,6 +158,10 @@ export class GameRenderer {
     this.oneShots = [];
 
     this.roomGroup = buildRoom(level);
+    for (const spot of level.buildSpots ?? []) {
+      const w = this.tileWorld(spot.s, spot.c, spot.r);
+      this.roomGroup.add(buildMountPedestal(w.x, w.y, w.z));
+    }
     this.scene.add(this.roomGroup);
     this.burnerRings = [];
     this.roomGroup.traverse((o) => {

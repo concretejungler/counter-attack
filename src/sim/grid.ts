@@ -65,6 +65,7 @@ export class Grid {
   readonly surfaces: SurfaceData[];
   private climbLinks = new Map<number, number[]>();  // tileKey -> linked tileKeys
   private clutterCells = new Map<number, TileRef[]>(); // clutterId -> cells
+  private buildSpotKeys = new Set<number>();           // pre-installed mount points (non-blocking)
 
   constructor(level: LevelDef) {
     this.surfaces = level.surfaces.map((def) => {
@@ -83,6 +84,7 @@ export class Grid {
       this.link(key(climb.from), key(climb.to));
       this.link(key(climb.to), key(climb.from));
     }
+    for (const t of level.buildSpots ?? []) this.buildSpotKeys.add(key(t));
 
     // cabinet-bodied furniture blocks the floor beneath it (wall shelves stay open underneath)
     const floorS = this.surfaces[0];
@@ -125,6 +127,11 @@ export class Grid {
     if (!this.inBounds(t)) return null;
     const id = this.surfaces[t.s].clutterId[this.idx(t)];
     return id === -1 ? null : id;
+  }
+
+  /** A pre-installed mount point (sturdy furniture). Towers place here directly; does not block paths. */
+  isBuildSpot(t: TileRef): boolean {
+    return this.buildSpotKeys.has(key(t));
   }
 
   setClutter(cells: TileRef[], clutterId: number): void {

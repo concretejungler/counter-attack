@@ -2,27 +2,26 @@
 
 > Living status doc. Updated after every task. After context compaction: read this + CLAUDE.md + the plan, then continue.
 
-## ⏸️ RESUME HERE (checkpoint 2026-06-12): Phase 1 balance-tuning loop, mid-flight
+## ✅ PHASE 1 COMPLETE (2026-06-12) — Kitchen vertical slice shipped & balanced
 
-**What works:** sim (62 tests), content lint (6), full renderer + diegetic UI + audio, playable end-to-end (`npm run dev` → fridge title → play). 68 unit tests green. Smoke + screenshots pass.
+**What works:** full deterministic sim, 8 towers, 12 critters + Crumb King boss, 5 kitchen levels, crumb/scent economy, clutter mazing, **buildSpots**, the Hand (5 verbs), 3 spells, mutation draft, full toy-box renderer + diegetic UI + Kitchen-Sink audio. Playable end-to-end. **76 tests green** (68 unit + 8 balance). Typecheck clean, `npm run build` produces deployable `dist/`, smoke OK, screenshots reviewed.
 
-**Active task = T13 balance gate.** `tests/balance.test.ts` runs a scripted "par player" (builds per-level strategy, sweeps richest crumb pile every 2s, casts lemon-smite/MOOOOM at clusters, auto-upgrades). Gate: par play wins ≥2/3 seeds with ≤6 avg bites on houseguest; minimal/condemned must LOSE.
+**Balance gate PASSED (all 5 levels, 3 seeds each, houseguest):**
+- kitchen-1: W(3b) W(3b) W(3b) · kitchen-2: W(5b) W(3b) W(4b) · kitchen-3: W(5b) W(4b) W(2b)
+- kitchen-4: W(5b) W(6b) W(3b) · kitchen-5: W(6b) W(6b) W(5b) (par BEATS the Crumb King)
+- HARD checks: single unupgraded spritz LOSES kitchen-1 ✅ · par on condemned LOSES kitchen-5 ✅
+- perf: 0.06ms/tick @ 300 critters ✅ (gate <8ms)
 
-**Last balance run (after tuning round 1):**
-- kitchen-1: W(5b) W(5b) W(5b) ✅ PASS
-- kitchen-2: W(0b) W(4b) W(1b) ✅ PASS
-- kitchen-3: L L L (all die wave 4) ❌ — par player can't hold
-- kitchen-4: L L L (all die wave 8) ❌
-- kitchen-5: L L L (die wave 0-1, the BOSS finale) ❌
-- perf: 0.05ms/tick @ 300 critters ✅ (gate <8ms — huge headroom)
+### Root-cause + fix (the balance blocker)
+The real bug was **not** overtuned waves — it was **silent tower-placement failure**. Towers (except floor-mount) could only mount on clutter, and the clutter draft is RNG. Several tetromino shapes (`pasta-j`, `sponge-s`) don't even cover their own anchor tile, so a tower placed on that anchor silently failed to mount. Diagnostic proof: kitchen-5 par built **0 towers** on some seeds (2 clutter placed, both towers failed) → instant wave-0 loss. The whole defense was hostage to draft RNG.
 
-**NEXT STEPS (do these in order):**
-1. Diagnose kitchen-3/4/5 par failures. Two hypotheses: (a) par *strategies* in `PAR` map place towers in weak spots / too few towers for the crumb budget — improve the scripts first (cheaper than nerfing); (b) genuinely overtuned waves — if even good strategies lose, soften early waves of 3/4/5. kitchen-5 dying at wave 0-1 is suspicious → likely the par strategy is bad (only 2 towers before a real wave) OR startCrumbs too low for the opening. Check `console.log` per-wave death in the balance output; consider logging `wavesSurvived` deaths.
-2. Tune by editing CONTENT (`src/content/levels/kitchen.ts` waves, `towers.ts` tiers, `spells.ts`) NOT sim systems. Re-run `npx vitest run tests/balance.test.ts` until 5/5 pass.
-3. Then: full `npx vitest run` green, `node tools/smoke.mjs`, `node tools/shot.mjs` (review battle/boss/hud PNGs once more), update this log's findings, commit, mark task #6 done.
-4. Phase 1 DONE → start Phase 2 (task #7): worlds 2-9, 16 more towers, 18 more critters, bosses 2-9 + EXTERMINATOR, pets, jarring/Critterdex, grudges, Director AI, random events, Oh-Crap scenarios, House Rules.
+**Fix = implement `buildSpots`** (the plan's intended design, line 22): each level has pre-installed mount points (sturdy furniture) where towers place directly, no clutter needed; clutter becomes strategic *extension*, not a hard requirement. Non-blocking (zero pathfinding risk). Touched: `types.ts` (LevelDef.buildSpots), `grid.ts` (isBuildSpot), `towers.ts` (placement branch + elevated height), `clutter.ts` (reject overlap), `game.ts` (ghost validity), `renderer.ts` (wooden-pedestal visuals), all 5 kitchen levels. With reliable placement, real wave tuning was minor: +flies in kitchen-1 (so a lone tower leaks), softened kitchen-5's 24-worker mega-wave, +15 startCrumbs kitchen-4. Par strategies rewritten to mount on buildSpots and pick correct damage types (dust bunnies resist swat / weak spray; slugs+snails weak heat).
 
-**Key commands:** `npx vitest run tests/balance.test.ts 2>&1 | Select-String 'kitchen-\d:|stress:|Tests '` shows the per-level W/L line. Balance file has `PAR` strategy map + `autoPlay()`. Difficulty mults in `src/sim/sim.ts` DIFFICULTY.
+**Also fixed:** a pre-existing `tsc` error in balance.test.ts (`def.tiers[tw.tier]` indexing a 3-tuple) that was silently breaking `npm run build`.
+
+**NEXT → Phase 2 (The Full House):** worlds 2-9, 16 more towers, 18 more critters, bosses 2-9 + EXTERMINATOR, pets, jarring/Critterdex, grudges, Director AI, random events, Oh-Crap scenarios, difficulty tiers, House Rules. Build to finished+committed quality; log honest cuts in CUTS.md.
+
+**Key commands:** `npx vitest run tests/balance.test.ts 2>&1 | Select-String 'kitchen-\d:|Tests '` shows per-level W/L. Difficulty mults in `src/sim/sim.ts` DIFFICULTY.
 
 ---
 
