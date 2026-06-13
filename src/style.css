@@ -278,6 +278,8 @@ button { font-family: var(--font-hand); cursor: pointer; border: none; backgroun
   text-align: center;
 }
 .forecast b { color: var(--butter); }
+.forecast .dir-note { display: block; margin-top: 3px; font-size: 12px; font-style: italic; opacity: 0.82; color: #ffd9a8; }
+.recap-director { margin-top: 12px; text-align: center; font-size: 13px; font-style: italic; color: #5a4632; background: #f3e7cf; border-radius: 10px; padding: 8px 14px; }
 
 /* egg timer + call wave */
 .call-cluster {

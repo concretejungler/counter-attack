@@ -409,6 +409,7 @@ export interface DifficultyMods {
   startCrumbs: number;      // multiplier
   pauseAllowed: boolean;
   cakeSlices: number;       // multiplier (condemned: cupcake handled per-mode)
+  directorAggression: number; // 0 = forecast-only; >0 = the Director adds counter-packs
 }
 
 export type SimPhase = 'build' | 'assault' | 'won' | 'lost';
@@ -439,6 +440,7 @@ export interface SimState {
   mutations: string[];
   mutationOffer: string[] | null;
   grudges: Grudge[];
+  directorNote: string;     // L4D-style "what the infestation noticed about you"
   recap: RecapData;
   speedMult: number;        // shell-set; sim reads for nothing (kept for UI echo)
 }

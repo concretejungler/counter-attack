@@ -12,6 +12,7 @@ import {
 } from './hand';
 import { applyCast, updateSpells } from './spells';
 import { spawnPendingGrudges } from './grudges';
+import { Director } from './director';
 import type {
   Critter, ContentDB, DamageType, DifficultyId, DifficultyMods, LevelDef, LossReason,
   SimCommand, SimEvent, SimOptions, SimState, TileRef, Vec3,
@@ -26,10 +27,10 @@ export const SWARM_SIZE = 50;
 export const SCOUT_INTERVAL = 6;       // build-phase scout spawn period at >=50% scent
 
 export const DIFFICULTY: Record<DifficultyId, DifficultyMods> = {
-  houseguest: { critterHp: 1.0, critterSpeed: 1.0, bounty: 1.0, scentDecay: 0.4, startCrumbs: 1.0, pauseAllowed: true, cakeSlices: 1 },
-  homeowner: { critterHp: 1.3, critterSpeed: 1.05, bounty: 0.9, scentDecay: 0.25, startCrumbs: 1.0, pauseAllowed: true, cakeSlices: 1 },
-  landlord: { critterHp: 1.6, critterSpeed: 1.1, bounty: 0.8, scentDecay: 0.15, startCrumbs: 0.8, pauseAllowed: false, cakeSlices: 1 },
-  condemned: { critterHp: 2.0, critterSpeed: 1.15, bounty: 0.7, scentDecay: 0.1, startCrumbs: 0.7, pauseAllowed: false, cakeSlices: 1 },
+  houseguest: { critterHp: 1.0, critterSpeed: 1.0, bounty: 1.0, scentDecay: 0.4, startCrumbs: 1.0, pauseAllowed: true, cakeSlices: 1, directorAggression: 0 },
+  homeowner: { critterHp: 1.3, critterSpeed: 1.05, bounty: 0.9, scentDecay: 0.25, startCrumbs: 1.0, pauseAllowed: true, cakeSlices: 1, directorAggression: 0.5 },
+  landlord: { critterHp: 1.6, critterSpeed: 1.1, bounty: 0.8, scentDecay: 0.15, startCrumbs: 0.8, pauseAllowed: false, cakeSlices: 1, directorAggression: 1.0 },
+  condemned: { critterHp: 2.0, critterSpeed: 1.15, bounty: 0.7, scentDecay: 0.1, startCrumbs: 0.7, pauseAllowed: false, cakeSlices: 1, directorAggression: 1.6 },
 };
 
 /** Shared context handed to system functions. Implemented by Sim. */
@@ -62,6 +63,7 @@ export class Sim implements SimCtx {
   private events: SimEvent[] = [];
   private cmdQueue: SimCommand[] = [];
   private waveRt: WaveRuntime | null = null;
+  private director = new Director();
   private prevScent = 0;
   private scoutTimer = 0;
   private swarmWarned = new Set<number>();
@@ -112,6 +114,7 @@ export class Sim implements SimCtx {
       mutations: [],
       mutationOffer: null,
       grudges: [],
+      directorNote: '',
       recap: {
         bitesBySource: {},
         leaksByWave: [],
@@ -340,7 +343,10 @@ export class Sim implements SimCtx {
     const wave = this.level.waves[st.waveIndex];
     if (!wave) return;
     const countScale = st.scent >= 25 ? 1.1 : 1.0;
-    this.waveRt = new WaveRuntime(wave, countScale);
+    // the Director studies your build and adds counter-packs (no-op on Houseguest)
+    const extra = this.director.planWave(this, st.waveIndex);
+    const composed = extra.length ? { entries: [...wave.entries, ...extra] } : wave;
+    this.waveRt = new WaveRuntime(composed, countScale);
     st.phase = 'assault';
     st.buildTimer = -1;
     if (bonusCrumbs > 0) {
@@ -365,6 +371,7 @@ export class Sim implements SimCtx {
     st.buildTimer = BUILD_TIME;
     st.buildTimerMax = BUILD_TIME;
     this.scoutTimer = 0;
+    this.director.observe(this); // refresh "what the infestation noticed" for the forecast
     this.dealClutterHand();
     this.emit({ t: 'buildPhase', index: st.waveIndex + 1, clutterHand: [...st.clutterHand] });
 

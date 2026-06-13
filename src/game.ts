@@ -439,7 +439,8 @@ export class Game {
     const grudgeNote = grudges.length
       ? ` — 👑 <b>${grudges.map((g) => g.name).join(', ')}</b> ${grudges.length > 1 ? 'are' : 'is'} coming for seconds`
       : '';
-    this.ui.hud?.showForecast(`📋 Critter Forecast: ${parts.join(', ')}${scentNote}${grudgeNote}`);
+    const dir = this.sim.state.directorNote ? ` <span class="dir-note">🔭 the house senses: ${this.sim.state.directorNote}</span>` : '';
+    this.ui.hud?.showForecast(`📋 Critter Forecast: ${parts.join(', ')}${scentNote}${grudgeNote}${dir}`);
   }
 
   // ---------- selection ----------

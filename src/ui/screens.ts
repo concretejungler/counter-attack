@@ -141,6 +141,11 @@ export function buildRecap(
     </ul></div>
   </div>`;
 
+  const note = [...r.directorNotes].reverse().find((n) => n && n !== 'a balanced front — for now') ?? r.directorNotes[r.directorNotes.length - 1];
+  if (note) {
+    html += `<div class="recap-director">🔭 <b>What the house noticed about you:</b> ${note}</div>`;
+  }
+
   html += `<div style="display:flex;gap:10px;justify-content:center;margin-top:16px">
     <button class="wood-btn" data-act="retry">↻ ${info.won ? 'Replay' : 'One More Try'}</button>
     ${onNext ? '<button class="wood-btn" data-act="next">Next Level →</button>' : ''}
