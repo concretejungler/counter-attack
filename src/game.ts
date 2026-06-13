@@ -340,6 +340,11 @@ export class Game {
           this.ui.toast(`🎉 ${ev.name} is no more! Bounty: ${ev.bounty} crumbs!`);
           this.renderer.rig.shake(0.1, 0.2);
           break;
+        case 'randomEvent':
+          this.sfx.play(ev.good ? 'crumb-bank' : 'klaxon');
+          this.ui.banner(ev.text, !ev.good);
+          this.renderer.rig.shake(ev.good ? 0.08 : 0.16, 0.3);
+          break;
         case 'fire': {
           const name = FIRE_SFX[ev.def];
           if (name) this.sfx.play(name, 90);

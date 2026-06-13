@@ -379,6 +379,7 @@ export type SimEvent =
   | { t: 'grudgeFormed'; name: string; def: string }
   | { t: 'grudgeReturns'; name: string; def: string; escapes: number }
   | { t: 'grudgeSlain'; name: string; bounty: number }
+  | { t: 'randomEvent'; id: string; text: string; good: boolean }
   | { t: 'fall'; id: number; from: number };
 
 // ---------- recap / telemetry ----------

@@ -13,6 +13,7 @@ import {
 import { applyCast, updateSpells } from './spells';
 import { spawnPendingGrudges } from './grudges';
 import { Director } from './director';
+import { EventDirector } from './events';
 import type {
   Critter, ContentDB, DamageType, DifficultyId, DifficultyMods, LevelDef, LossReason,
   SimCommand, SimEvent, SimOptions, SimState, TileRef, Vec3,
@@ -64,6 +65,7 @@ export class Sim implements SimCtx {
   private cmdQueue: SimCommand[] = [];
   private waveRt: WaveRuntime | null = null;
   private director = new Director();
+  private eventDirector = new EventDirector();
   private prevScent = 0;
   private scoutTimer = 0;
   private swarmWarned = new Set<number>();
@@ -237,6 +239,9 @@ export class Sim implements SimCtx {
         spawnCritter(this, req.critter, spawn.tile);
       }
     }
+
+    // 4b. random events (Homeowner+ only — never fires on Houseguest)
+    this.eventDirector.update(this);
 
     // 5. entities & systems
     updateHand(this, dt);
